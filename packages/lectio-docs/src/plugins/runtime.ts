@@ -146,6 +146,10 @@ export interface MountFenceOptions {
  * nothing, and a render that finishes afterwards is cleaned up at once. That
  * race is the part every framework adapter would otherwise get wrong on its
  * own. Does nothing when no plugin claims the language.
+ *
+ * Give each mount an element of its own, and detach it on dispose. A renderer
+ * may still write to its element after dispose is called, until its render
+ * ends, and that must not land in the element a newer mount draws into.
  */
 export function mountFence(runtime: PluginRuntime, target: HTMLElement, options: MountFenceOptions): () => void {
   const { language, source, onRendered, onError = (error: unknown) => console.error(error) } = options;

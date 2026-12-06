@@ -11,7 +11,15 @@ import type { MermaidOptions } from './options.js';
 type Mermaid = (typeof import('mermaid'))['default'];
 
 let loading: Promise<Mermaid> | undefined;
-const loadMermaid = (): Promise<Mermaid> => (loading ??= import('mermaid').then((module) => module.default));
+const loadMermaid = (): Promise<Mermaid> =>
+  (loading ??= import('mermaid').then(
+    (module) => module.default,
+    (error: unknown) => {
+      // Forget a failed import (a network blip, say) so the next diagram retries.
+      loading = undefined;
+      throw error;
+    },
+  ));
 
 // mermaid.initialize is global, so a render sets its theme and finishes
 // before the next one starts — otherwise two blocks rendering at once, or a
@@ -39,42 +47,56 @@ export default function mermaidClient(options: MermaidOptions = {}): MermaidClie
     // Each draw bumps this, so a slow draw can't overwrite a newer one, and
     // nothing draws once the block has been disposed of.
     let latest = 0;
+    // The scheme the newest draw is for, so a page change that doesn't switch
+    // it (another class, say) doesn't redraw.
+    let wanted: boolean | undefined;
 
     const draw = async (): Promise<void> => {
       const ticket = ++latest;
       const mermaid = await loadMermaid();
-      const theme = isDark() ? darkTheme : lightTheme;
-      const id = `lectio-mermaid-${++renders}`;
 
-      const { svg, bindFunctions } = await serially(async () => {
-        mermaid.initialize({
-          securityLevel: 'strict',
-          // No "syntax error" diagram: the code block stays up instead.
-          suppressErrorRendering: true,
-          ...config,
-          theme,
-          startOnLoad: false,
+      for (;;) {
+        const dark = (wanted = isDark());
+        const id = `lectio-mermaid-${++renders}`;
+
+        const { svg, bindFunctions } = await serially(async () => {
+          mermaid.initialize({
+            securityLevel: 'strict',
+            // No "syntax error" diagram: the code block stays up instead.
+            suppressErrorRendering: true,
+            ...config,
+            theme: dark ? darkTheme : lightTheme,
+            startOnLoad: false,
+          });
+          try {
+            return await mermaid.render(id, source);
+          } finally {
+            // Mermaid measures in a scratch element in <body>. It removes it
+            // itself on success, not always on failure.
+            document.getElementById(`d${id}`)?.remove();
+          }
         });
-        try {
-          return await mermaid.render(id, source);
-        } finally {
-          // Mermaid measures in a scratch element in <body>. It removes it
-          // itself on success, not always on failure.
-          document.getElementById(`d${id}`)?.remove();
-        }
-      });
 
-      if (ticket !== latest) return;
-      target.innerHTML = svg;
-      bindFunctions?.(target);
+        if (ticket !== latest) return;
+        // The page switched while this drew: draw again rather than show the
+        // other scheme's colours.
+        if (isDark() !== dark) continue;
+        target.innerHTML = svg;
+        bindFunctions?.(target);
+        return;
+      }
     };
 
     // The first draw's failure goes to the host, which keeps the code block.
     await draw();
 
-    const stopWatching = watchColorScheme(() => {
+    const redraw = () => {
+      if (isDark() === wanted) return;
       draw().catch((error: unknown) => console.error(error));
-    });
+    };
+    const stopWatching = watchColorScheme(redraw);
+    // In case the page switched between the first draw and the watching.
+    redraw();
 
     return () => {
       latest++;
@@ -100,22 +122,18 @@ function isDark(): boolean {
   return matchMedia('(prefers-color-scheme: dark)').matches;
 }
 
-/** Call `onChange` whenever the page switches between light and dark. */
+/**
+ * Call `onChange` whenever the page might have switched between light and
+ * dark: `data-theme` or `class` on <html> changed, or the system setting did.
+ */
 function watchColorScheme(onChange: () => void): () => void {
-  let dark = isDark();
-  const check = () => {
-    if (isDark() === dark) return;
-    dark = !dark;
-    onChange();
-  };
-
-  const observer = new MutationObserver(check);
+  const observer = new MutationObserver(onChange);
   observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] });
   const media = matchMedia('(prefers-color-scheme: dark)');
-  media.addEventListener('change', check);
+  media.addEventListener('change', onChange);
 
   return () => {
     observer.disconnect();
-    media.removeEventListener('change', check);
+    media.removeEventListener('change', onChange);
   };
 }

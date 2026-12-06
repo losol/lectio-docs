@@ -303,7 +303,9 @@ if (plugins.hasFence(language)) {           // synchronous, safe in a server ren
 
 `mountFence` owns the awkward part: a block that goes away before its plugin
 has loaded renders nothing, and one that goes away mid-render is cleaned up at
-once.
+once. Give each mount an element of its own and detach it on dispose: a
+renderer can still write to its element until its render ends, and that must
+not land where a newer mount is drawing.
 
 Options travel from the config into generated code, so they must be JSON.
 `resolvePlugins` rejects functions, dates and circular references, as well as

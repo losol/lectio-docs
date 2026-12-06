@@ -24,9 +24,12 @@ export function DocCodeBlock(props: MarkdownCodeBlockProps) {
  * the DOM. Until the plugin has drawn — on the server, without JavaScript, or
  * when it fails — the block shows as ordinary code.
  *
- * mountFence owns the rest: a block unmounted before its plugin has loaded
- * draws nothing, which is also what keeps StrictMode's mount, unmount, mount
- * from drawing twice.
+ * Each mount draws into an element of its own, appended here and removed on
+ * dispose. A render that finishes after its block has changed (new source,
+ * client-side navigation, StrictMode's mount, unmount, mount) can then only
+ * touch a detached element, never the one the current render owns.
+ * mountFence owns the rest: a block disposed of before its plugin has loaded
+ * draws nothing, and one disposed of mid-render is cleaned up when it ends.
  */
 function PluginFence(props: MarkdownCodeBlockProps) {
   const { language, code } = props;
@@ -34,14 +37,19 @@ function PluginFence(props: MarkdownCodeBlockProps) {
   const [rendered, setRendered] = useState(false);
 
   useEffect(() => {
-    const element = target.current;
-    if (!element) return;
+    const container = target.current;
+    if (!container) return;
     setRendered(false);
-    return mountFence(plugins, element, {
+    const element = container.appendChild(document.createElement('div'));
+    const dispose = mountFence(plugins, element, {
       language,
       source: code,
       onRendered: () => setRendered(true),
     });
+    return () => {
+      dispose();
+      element.remove();
+    };
   }, [language, code]);
 
   return (
