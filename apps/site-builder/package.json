@@ -28,7 +28,7 @@
   "dependencies": {
     "@eventuras/lectio-docs": "workspace:*",
     "@eventuras/lectio-docs-react": "workspace:*",
-    "@eventuras/markdown": "^0.16.0",
+    "@eventuras/markdown": "^0.16.2",
     "@eventuras/ratio-ui": "^2.35.0",
     "@react-router/dev": "8.5.1",
     "@react-router/node": "8.5.1",

@@ -188,26 +188,6 @@ export default function DocsPage() {
     [links],
   );
 
-  // The rendered body, made once per page. The markdown renderer declares its
-  // element components afresh on every render, so rendering it again remounts
-  // every code block — which restarts a plugin's block, a diagram or an
-  // install in progress. The router re-renders this page for reasons of its
-  // own (a navigation starting, one being blocked), so the body only renders
-  // again when it has changed.
-  const content = useMemo(
-    () => (
-      <MarkdownContent
-        markdown={page.body}
-        allowExternalLinks
-        customComponents={markdownComponents}
-        // Only when a plugin claims a fence: without one, code blocks
-        // render through the markdown package's own default, untouched.
-        codeBlock={hasPluginFences ? DocCodeBlock : undefined}
-      />
-    ),
-    [page.body, markdownComponents],
-  );
-
   return (
     <div className="docs-shell">
       <aside className="docs-sidebar">
@@ -216,7 +196,14 @@ export default function DocsPage() {
 
       <div className="docs-content-wrap">
         <main className="docs-main">
-          {content}
+          <MarkdownContent
+            markdown={page.body}
+            allowExternalLinks
+            customComponents={markdownComponents}
+            // Only when a plugin claims a fence: without one, code blocks
+            // render through the markdown package's own default, untouched.
+            codeBlock={hasPluginFences ? DocCodeBlock : undefined}
+          />
           {hasPluginFences && <FenceHoldGuard />}
 
           <footer

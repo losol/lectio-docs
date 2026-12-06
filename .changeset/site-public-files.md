@@ -15,5 +15,5 @@ Published files, sound and video, and installer-friendly plugin blocks.
   navigating away, naming what is going on, and the browser before the tab
   closes.
 - Fix: plugin blocks were remounted whenever the router re-rendered the page,
-  which redrew diagrams and would have cut an install short. The page body now
-  renders again only when it changes.
+  which redrew diagrams and would have cut an install short. `@eventuras/markdown`
+  0.16.2 keeps rendered elements mounted across renders.

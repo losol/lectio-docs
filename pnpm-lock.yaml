@@ -21,8 +21,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/lectio-docs-react
       '@eventuras/markdown':
-        specifier: ^0.16.0
-        version: 0.16.0(@eventuras/ratio-ui@2.35.0(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^0.16.2
+        version: 0.16.2(@eventuras/ratio-ui@2.35.0(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@eventuras/ratio-ui':
         specifier: ^2.35.0
         version: 2.35.0(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -310,20 +310,20 @@ packages:
     resolution: {integrity: sha512-dlT1m5e/0yUL0kRNcQn7yGLVThkgbB0Ga/1AmfDDC/8ik6AIiSf2QLQO2zPYvefsHP0aFgxO93cVLCCfDp7kzQ==}
     engines: {node: '>= 20.12.0'}
 
-  '@eventuras/markdown-core@0.1.0':
-    resolution: {integrity: sha512-mCorHiJkrEMUVKfUPITZgYF85w4l3c0Ih3KnMwHQCLj4ShMn575u13j6oDPPFd8xOIUGvKeNxaKT+QuBokf69Q==}
-    engines: {node: '>=22.0.0 <25.0.0'}
+  '@eventuras/markdown-core@0.1.1':
+    resolution: {integrity: sha512-9dRnAioLucxjVWqSURaxfdPVa1uOGSAwhW8vTRp+l58LQzMuNOPHOvxuEV7iCzNffQgHZVmpNoRV0EV+w7BX6g==}
+    engines: {node: '>=22'}
 
-  '@eventuras/markdown-react@0.2.0':
-    resolution: {integrity: sha512-kgl37FCgtsqan+xAiUehzkgzGmas3EVTKloneETzVtBZlYsCguUgtAxQo92/EMuyyVMVmR1OxfoknovTqeCd6A==}
-    engines: {node: '>=22.0.0 <25.0.0'}
+  '@eventuras/markdown-react@0.2.2':
+    resolution: {integrity: sha512-QK0YJtlW9RUv0Jdv6kKsNkYJI3PTuxkB1nrixunbQo/juBV5bvjrJ56kHhfmQXZbD0YTjxT5D2yAoe6ZnqTZug==}
+    engines: {node: '>=22'}
     peerDependencies:
       react: '>=18 <20'
       react-dom: '>=18 <20'
 
-  '@eventuras/markdown@0.16.0':
-    resolution: {integrity: sha512-LJa+wZjldFTWoXGDTzOc0Ru1Hldk3DcVLRysdaCiTMcwh+N5KaNERvm5xkzGHi9tCwjG8Z+VFQvmjjr9v5d7tQ==}
-    engines: {node: '>=22.0.0 <25.0.0'}
+  '@eventuras/markdown@0.16.2':
+    resolution: {integrity: sha512-S1DhGNjhisNT96nHxrVnJ+Z4fsL/y7HA2/N5pyKcXoA/8BLU9jqrq6+Jxo9pRQzxj+C2XflraobtOtvXTtEToA==}
+    engines: {node: '>=22'}
     peerDependencies:
       '@eventuras/ratio-ui': ^2.28.0
       react: '>=18 <20'
@@ -2256,13 +2256,13 @@ snapshots:
       fast-wrap-ansi: 0.2.2
       sisteransi: 1.0.5
 
-  '@eventuras/markdown-core@0.1.0':
+  '@eventuras/markdown-core@0.1.1':
     dependencies:
       unist-util-visit: 5.2.0
 
-  '@eventuras/markdown-react@0.2.0(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@eventuras/markdown-react@0.2.2(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@eventuras/markdown-core': 0.1.0
+      '@eventuras/markdown-core': 0.1.1
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
       react-markdown: 10.1.0(@types/react@19.3.0)(react@19.3.1)
@@ -2272,9 +2272,9 @@ snapshots:
       - '@types/react'
       - supports-color
 
-  '@eventuras/markdown@0.16.0(@eventuras/ratio-ui@2.35.0(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@eventuras/markdown@0.16.2(@eventuras/ratio-ui@2.35.0(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@eventuras/markdown-react': 0.2.0(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@eventuras/markdown-react': 0.2.2(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@eventuras/ratio-ui': 2.35.0(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
