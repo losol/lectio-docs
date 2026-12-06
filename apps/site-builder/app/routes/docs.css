@@ -90,3 +90,20 @@
     padding: 20px 16px 60px;
   }
 }
+
+/* A fenced block a plugin draws (a Mermaid diagram, say). The output element
+   stays empty, and takes no room, until the plugin has drawn into it. */
+.docs-fence {
+  margin: 1.5em 0;
+}
+
+.docs-fence-output:empty {
+  display: none;
+}
+
+.docs-fence-output svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+}

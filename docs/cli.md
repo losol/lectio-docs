@@ -69,6 +69,8 @@ export default {
 - **`sourceUrl`** — where a file lives in the repository. Used for links to
   files the site doesn't publish; see [Configuration](guides/configuration.md).
 - **`site`** — the title and GitHub link shown in the header.
+- **`plugins`** — extras such as Mermaid diagrams, each from a package you
+  install next to the config; see [Plugins](guides/plugins.md).
 
 See [Configuration](guides/configuration.md) for how targets become slugs.
 

@@ -17,13 +17,14 @@
  *      transforms (the .server boundary, loader stripping) to files under
  *      node_modules, so the app is copied out to a normal dir here.
  *   3. link the build dir's node_modules to THIS package's dependency dir, so
- *      the consumer installs nothing beyond lectio-docs itself
+ *      the consumer installs nothing beyond lectio-docs itself — and the
+ *      plugin packages the config names, which the consumer does install
  *   4. run `react-router build` (prerender → ./dist), or `react-router dev`
  */
 
 import { cpSync, existsSync, mkdirSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { dirname, join, relative, resolve } from 'node:path';
+import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { createInterface } from 'node:readline/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -39,6 +40,8 @@ if (command !== 'build' && command !== 'dev') {
 }
 
 const cwd = process.cwd();
+// Where the site app is materialized and built (step 3).
+const siteDir = resolve(cwd, '.lectio/site');
 
 // --- 1. discover the docs config, or scaffold a starter one ----------------
 let configPath = ['docs.config.ts', 'docs.config.js', 'docs.config.mjs']
@@ -81,6 +84,11 @@ if (!config?.sources || !config?.output) {
   process.exit(1);
 }
 
+// Plugins are checked before anything is written, so a typo in the config
+// fails in a second rather than after the collect.
+const { generatePluginModule, resolvePlugins } = await import('@eventuras/lectio-docs/plugins');
+const { plugins, pluginPackages } = preparePlugins(config.plugins ?? []);
+
 // The repo root is where you run this from — the dir holding docs.config. Every
 // source glob and edit-URL path is resolved relative to it (collect's rootDir).
 // We deliberately do NOT walk up to an ancestor .git: that made the base depend
@@ -105,7 +113,6 @@ writeFileSync(join(contentDir, '.gitignore'), selfIgnore);
 // Copy app/ + wiring out of the package. Once installed, the package lives
 // under node_modules, where RR won't apply its app-source transforms — copying
 // to a normal dir restores the .server boundary and loader stripping.
-const siteDir = resolve(cwd, '.lectio/site');
 rmSync(siteDir, { recursive: true, force: true });
 mkdirSync(siteDir, { recursive: true });
 
@@ -158,6 +165,11 @@ export const site = {
 `,
 );
 
+// The configured plugins, as the module the app imports (the copied one is
+// this repo's own). Each client half sits behind a dynamic import, so its
+// code only loads on pages that have one of its fences.
+writeFileSync(join(siteDir, 'app', 'plugins.generated.ts'), generatePluginModule(plugins));
+
 mkdirSync(join(siteDir, 'public'), { recursive: true });
 await buildSearchIndex({
   contentDir,
@@ -201,6 +213,18 @@ for (const entry of readdirSync(depsDir)) {
   }
 }
 
+// The plugin packages come from the consumer's install, not ours: the config
+// imported them, so that's where they are, and their version is the one the
+// config was written against. Linked last, so one this package happens to
+// depend on as well is replaced by the consumer's. Their own dependencies
+// resolve from where they really live, like any installed package's.
+for (const [name, dir] of pluginPackages) {
+  const link = join(siteModules, name);
+  mkdirSync(dirname(link), { recursive: true });
+  rmSync(link, { force: true }); // the link, not what it points to
+  symlinkSync(dir, link, 'dir');
+}
+
 // --- 5. run React Router — a dev server, or a static build ------------------
 const rrDevPkg = require.resolve('@react-router/dev/package.json');
 const rrBin = join(dirname(rrDevPkg), require(rrDevPkg).bin['react-router']);
@@ -222,6 +246,62 @@ rmSync(outDir, { recursive: true, force: true });
 cpSync(join(siteDir, 'build', 'client'), outDir, { recursive: true });
 writeFileSync(join(outDir, '.gitignore'), selfIgnore);
 console.log(`\nDocs site built → ${outDir}`);
+
+/**
+ * Validate the config's plugins, and settle where each client module comes
+ * from. A package specifier (`@scope/plugin/client`) is imported from that
+ * package, which must be installed here; the packages are returned so step 4
+ * can link them in. A path (`./plugins/usb/client.ts`) is a plugin of the
+ * repo's own: it is resolved from the config's dir, and rewritten as a path
+ * from the generated module, which sits elsewhere.
+ */
+function preparePlugins(declared) {
+  const where = relative(cwd, configPath);
+  let resolved;
+  try {
+    resolved = resolvePlugins(declared);
+  } catch (error) {
+    console.error(`${where}: ${error.message}`);
+    process.exit(1);
+  }
+
+  const pluginPackages = new Map();
+  const generatedDir = join(siteDir, 'app');
+  const plugins = resolved.map((plugin) => {
+    const specifier = plugin.client?.module;
+    if (!specifier) return plugin;
+
+    if (/^\.\.?\//.test(specifier) || isAbsolute(specifier)) {
+      const file = resolve(cwd, specifier);
+      if (!existsSync(file)) {
+        console.error(`${where}: Plugin "${plugin.name}": there is no client module at ${specifier}`);
+        process.exit(1);
+      }
+      const fromGenerated = relative(generatedDir, file).split(sep).join('/');
+      return { ...plugin, client: { ...plugin.client, module: fromGenerated } };
+    }
+
+    const name = specifier.split('/').slice(0, specifier.startsWith('@') ? 2 : 1).join('/');
+    if (!pluginPackages.has(name)) pluginPackages.set(name, findInstalled(name, `${where}: Plugin "${plugin.name}"`));
+    return plugin;
+  });
+
+  return { plugins, pluginPackages };
+}
+
+/** The real dir of a package installed for this repo: the nearest node_modules that has it, looking up from cwd. */
+function findInstalled(name, label) {
+  for (let dir = cwd; ; dir = dirname(dir)) {
+    const candidate = join(dir, 'node_modules', name);
+    if (existsSync(join(candidate, 'package.json'))) return realpathSync(candidate);
+    if (dirname(dir) === dir) break;
+  }
+  console.error(
+    `${label}: its client is in ${name}, which is not installed here.\n` +
+      `Install it next to the docs config (npm install --save-dev ${name}) and run again.`,
+  );
+  process.exit(1);
+}
 
 /**
  * Import the docs config, whatever the repo around it looks like.

@@ -1,5 +1,7 @@
 // A minimal Lectio setup. Point `sources` at your markdown, name your site,
 // then run `npx lectio build` to get a static, searchable docs site in ./dist.
+import mermaid from '@eventuras/lectio-plugin-mermaid';
+
 export default {
   // Where the collected manifest + markdown land (gitignored).
   output: '.lectio',
@@ -18,4 +20,8 @@ export default {
     title: 'Quickstart',
     githubUrl: 'https://github.com/your-org/your-repo',
   },
+
+  // Optional extras, each its own package. This one draws ```mermaid blocks
+  // as diagrams; drop it (and its import) if you don't need them.
+  plugins: [mermaid()],
 };

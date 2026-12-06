@@ -18,3 +18,13 @@ title: My page
 
 Content goes here.
 ```
+
+## Diagrams
+
+With the Mermaid plugin in `docs.config.mjs`, a `mermaid` block is drawn as a
+diagram. Without JavaScript, or before it loads, it shows as code.
+
+```mermaid
+flowchart LR
+  md["content/**/*.md"] --> build["lectio build"] --> site["dist/"]
+```

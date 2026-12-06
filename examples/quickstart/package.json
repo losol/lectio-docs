@@ -1,0 +1,8 @@
+{
+  "name": "lectio-example-quickstart",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "@eventuras/lectio-plugin-mermaid": "workspace:*"
+  }
+}
