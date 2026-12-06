@@ -1,5 +1,13 @@
 # @eventuras/lectio-docs-react
 
+## 0.1.6
+
+### Patch Changes
+
+- Updated dependencies [a7f449e]
+- Updated dependencies [4126c1a]
+  - @eventuras/lectio-docs@0.7.0
+
 ## 0.1.5
 
 ### Patch Changes

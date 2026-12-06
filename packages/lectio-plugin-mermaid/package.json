@@ -1,6 +1,6 @@
 {
   "name": "@eventuras/lectio-plugin-mermaid",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Mermaid diagrams for Lectio Docs: mermaid code blocks render as diagrams, and Mermaid loads only on pages that have one.",
   "keywords": [
     "documentation",

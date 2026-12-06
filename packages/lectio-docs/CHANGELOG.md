@@ -1,5 +1,47 @@
 # @eventuras/docs-framework
 
+## 0.7.0
+
+### Minor Changes
+
+- a7f449e: A plugin contract, with no framework in it.
+  
+  Plugins render what markdown alone can't — Mermaid diagrams first — from
+  their own packages, so their dependencies never reach the core or pages that
+  don't use them. A plugin has two halves:
+  
+  - **Config half** (`@eventuras/lectio-docs/plugins`): plain, JSON-safe data
+    declared in the docs config's new `plugins` field — the fence languages it
+    renders and the module specifier of its browser half. `resolvePlugins`
+    validates it (duplicate names, two plugins claiming one fence, options that
+    aren't JSON), and `generatePluginModule` turns it into a module a bundler
+    can split, with each client module behind its own dynamic `import()`.
+  - **Browser half** (`@eventuras/lectio-docs/plugins/runtime`): a renderer per
+    fence that draws into a plain element. `createPluginRuntime` loads clients
+    on first use; `mountFence` mounts a block and returns its dispose, handling
+    blocks that go away before their plugin has loaded or rendered.
+  
+  Hosts adapt the browser half to their framework with a container element and
+  `mountFence`. `collect()` is unchanged and ignores `plugins`.
+- 4126c1a: Files published next to the pages, and what an installer block needs.
+  
+  - **`assets` in the docs config** — files copied byte for byte into
+    `<output>/public` at a URL you choose (`{ glob: 'build/firmware/*', target:
+    '/firmware' }`): no hashing, no rewriting. Two files claiming one URL fail
+    the collect.
+  - **Embedded files travel with the page.** Inline images and the `src` of
+    `<img>`, `<audio>`, `<video>` and `<source>` are resolved against the
+    document, published at `/_media/<repo path>`, and the reference rewritten,
+    so a relative path survives the page moving. Code is left alone.
+  - The manifest lists everything published as `publicFiles`.
+  - **Fence placeholders** — a plugin can declare a fence as
+    `{ language, placeholder }`; `PluginRuntime.placeholderFor()` returns the
+    text a host shows instead of the code until the block is drawn.
+  - **`context.hold(reason)`** for renderers, for work that must not be
+    interrupted. `mountFence` takes the host's `hold` (default: the new
+    `holdPage`, which asks before the tab closes) and lets go of a block's holds
+    when it is disposed of.
+
 ## 0.6.0
 
 ### Minor Changes
