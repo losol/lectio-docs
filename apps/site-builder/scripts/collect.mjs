@@ -27,7 +27,7 @@ const config = {
   // Where a link to a file we don't publish goes — ../ROADMAP.md and the like.
   sourceUrl: 'https://github.com/losol/lectio-docs/blob/main/{path}',
   // Diagrams in our own docs — and the dogfood for the plugin contract.
-  plugins: [mermaid()],
+  plugins: [mermaid({ lightTheme: 'neutral' })],
 };
 
 await collect({ rootDir: repoRoot, configDir: appDir, config });

@@ -5,7 +5,7 @@ export const plugins = createPluginRuntime([
   {
     name: "mermaid",
     fences: ["mermaid"],
-    options: {},
+    options: {"lightTheme":"neutral"},
     load: () => import("@eventuras/lectio-plugin-mermaid/client"),
   },
 ]);
