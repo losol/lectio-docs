@@ -1,5 +1,43 @@
 # lectio-docs
 
+## 0.4.0
+
+### Minor Changes
+
+- a7f449e: Plugins in the `lectio` CLI and the site.
+  
+  The docs config takes a `plugins` list, checked before anything is built. A
+  fenced block a plugin claims is drawn by that plugin — Mermaid diagrams with
+  `@eventuras/lectio-plugin-mermaid` — and shows as ordinary code until it has
+  been, or when it can't be. Each plugin's browser code is split out and loads on
+  the first page that needs it; a site without plugins builds as before.
+  
+  Plugin packages come from your own install, next to the config. A plugin of
+  the repo's own needs no package: point `client.module` at a file, relative to
+  the config.
+- 4126c1a: Published files, sound and video, and installer-friendly plugin blocks.
+  
+  - The site serves `<output>/public` at its root: the config's new `assets`,
+    the images and media pages embed, and the search index, which moves there
+    too.
+  - Image syntax pointing at sound or video (`![Waves](sounds/waves.wav)`)
+    renders an audio or video player.
+  - A plugin block with a placeholder shows that text instead of its code until
+    it has been drawn.
+  - While a plugin block holds the page (`context.hold`), the site asks before
+    navigating away, naming what is going on, and the browser before the tab
+    closes.
+  - Fix: plugin blocks were remounted whenever the router re-rendered the page,
+    which redrew diagrams and would have cut an install short. The page body now
+    renders again only when it changes.
+
+### Patch Changes
+
+- Updated dependencies [a7f449e]
+- Updated dependencies [4126c1a]
+  - @eventuras/lectio-docs@0.7.0
+  - @eventuras/lectio-docs-react@0.1.6
+
 ## 0.3.0
 
 ### Minor Changes
