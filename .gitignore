@@ -5,6 +5,5 @@ build
 .lectio
 lectio.config.json
 .wrangler
-apps/site-builder/public/search-index.json
 *.tsbuildinfo
 .DS_Store

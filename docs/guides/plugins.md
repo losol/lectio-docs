@@ -132,7 +132,7 @@ const csv: PluginClientFactory<{ header?: boolean }> = ({ header = false }) => (
 export default csv;
 ```
 
-A renderer gets an empty element and the code inside the fence:
+A renderer gets an empty element, the code inside the fence, and a context:
 
 - **Draw into the element, and only there.** It is yours until the block goes
   away. It sits in the page itself, not a shadow root, so the site's styles
@@ -142,10 +142,29 @@ A renderer gets an empty element and the code inside the fence:
 - **Throw, or reject, when you can't draw.** The block stays as code.
 - **Import heavy dependencies inside the renderer** (`await import('…')`), so
   they load with the first block and not before.
+- **Hold the page while something must not be interrupted.**
+  `context.hold('Installing firmware')` makes the browser ask before the tab
+  closes and the site ask before it navigates, naming what is going on; call
+  the function it returns when done. A block that goes away anyway lets go of
+  its holds.
 
 A renderer may be async, and the block can go away while it runs; Lectio
 cleans up after one that finishes too late, so the renderer doesn't have to
 check.
+
+Until the renderer has drawn, the block shows its code. When the code is
+settings rather than something to read — an installer's, say — give the fence
+a placeholder instead, plain text shown in the prerendered page, without
+JavaScript, and when drawing fails:
+
+```ts
+fences: [
+  {
+    language: 'fm1-installer',
+    placeholder: 'Installing needs Chrome or Edge, with JavaScript on.',
+  },
+],
+```
 
 To share a plugin, publish it with two entry points: the config half, a
 function that returns the plugin's data, and the browser half that

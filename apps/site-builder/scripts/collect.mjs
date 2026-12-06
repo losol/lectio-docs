@@ -8,8 +8,8 @@ import { generatePluginModule } from '@eventuras/lectio-docs/plugins';
 import mermaid from '@eventuras/lectio-plugin-mermaid';
 
 // Collect the repo-root `docs/` tree into this app's `.lectio/` directory, then
-// build the search index from that manifest into `public/`. Both are generated
-// artifacts, not committed.
+// build the search index from that manifest into `.lectio/public/`, which the
+// Vite config serves at the site root. Both are generated, not committed.
 const appDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const repoRoot = resolve(appDir, '../..');
 const contentDir = join(appDir, '.lectio');
@@ -34,7 +34,7 @@ await collect({ rootDir: repoRoot, configDir: appDir, config });
 
 await buildSearchIndex({
   contentDir,
-  outputPath: join(appDir, 'public', 'search-index.json'),
+  outputPath: join(contentDir, 'public', 'search-index.json'),
   log: (message) => console.log(message),
 });
 

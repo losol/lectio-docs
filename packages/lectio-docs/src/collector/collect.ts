@@ -7,7 +7,8 @@ import { parseFrontmatter } from '../content/frontmatter.js';
 import { sortPages } from '../content/order.js';
 import { normalizeSlug, pathToLocale, pathToSlug } from '../content/paths.js';
 import type { Manifest, PageMeta } from '../content/types.js';
-import type { DocSource, DocsConfig } from './config.js';
+import type { AssetSource, DocSource, DocsConfig } from './config.js';
+import { MEDIA_PREFIX, PublicFiles, publishEmbeds } from './files.js';
 
 interface CollectOptions {
   /** Absolute path to the repo/project root */
@@ -63,6 +64,7 @@ export async function collect({ rootDir, config, configDir }: CollectOptions): P
 
   let totalFiles = 0;
   const pages: PageMeta[] = [];
+  const publicFiles = new PublicFiles(rootDir, outputDir);
 
   for (const source of config.sources) {
     const files = await fg(source.glob, {
@@ -85,7 +87,7 @@ export async function collect({ rootDir, config, configDir }: CollectOptions): P
       const targetPath = buildTargetPath(file, source, outputDir, locales);
 
       const content = readFileSync(sourcePath, 'utf-8');
-      const { content: enriched, frontmatter } = enrichContent(content, sourcePath, source, rootDir);
+      const { content: enriched, frontmatter } = enrichContent(content, sourcePath, source, rootDir, publicFiles);
 
       const targetDir = dirname(targetPath);
       mkdirSync(targetDir, { recursive: true });
@@ -138,12 +140,54 @@ export async function collect({ rootDir, config, configDir }: CollectOptions): P
 
   warnOnSlugDisagreement(pages, locales);
 
-  const manifest: Manifest = { version: 1, pages, sourceUrl: config.sourceUrl };
+  for (const asset of config.assets ?? []) {
+    await publishAssets(asset, rootDir, publicFiles);
+  }
+  const published = publicFiles.list();
+  if (published.length > 0) {
+    console.log(`  ${published.length} file${published.length === 1 ? '' : 's'} published unchanged under public/`);
+  }
+
+  const manifest: Manifest = {
+    version: 1,
+    pages,
+    sourceUrl: config.sourceUrl,
+    publicFiles: published.length > 0 ? published : undefined,
+  };
   const manifestPath = join(outputDir, 'manifest.json');
   writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
 
   console.log(`\nCollected ${totalFiles} files into ${relative(rootDir, outputDir)}`);
   console.log(`Wrote manifest: ${relative(rootDir, manifestPath)} (${pages.length} pages)`);
+}
+
+/**
+ * Copy one `assets` entry's files into the output, each at `target` plus its
+ * path below the glob's base — the same mapping a source's pages get.
+ */
+async function publishAssets(asset: AssetSource, rootDir: string, files: PublicFiles): Promise<void> {
+  const target = `/${asset.target.replace(/^\/+|\/+$/g, '')}`;
+  if (`${target}/`.startsWith(MEDIA_PREFIX)) {
+    throw new Error(`docs config: assets may not target ${MEDIA_PREFIX}, which holds the files pages embed`);
+  }
+
+  const matched = await fg(asset.glob, {
+    cwd: rootDir,
+    ignore: ['**/node_modules/**', ...(asset.ignore ?? [])],
+    dot: false,
+    onlyFiles: true,
+  });
+  if (matched.length === 0) {
+    console.warn(`  ⚠ No files matched: ${asset.glob}`);
+    return;
+  }
+
+  const base = getGlobBase(asset.glob);
+  for (const file of matched) {
+    const below = relative(base, file).replaceAll('\\', '/');
+    const path = below === '' || below === '.' ? basename(file) : below;
+    files.add(resolve(rootDir, file), `${target === '/' ? '' : target}/${path}`);
+  }
 }
 
 /**
@@ -230,6 +274,7 @@ function enrichContent(
   sourcePath: string,
   source: DocSource,
   rootDir: string,
+  publicFiles: PublicFiles,
 ): { content: string; frontmatter: Record<string, unknown> } {
   const {
     frontmatter: existingFrontmatter,
@@ -274,7 +319,10 @@ function enrichContent(
   // Add source reference (relative to repo root, POSIX separators for portability)
   frontmatter.source = relative(rootDir, sourcePath).replaceAll('\\', '/');
 
-  return { content: formatFrontmatter(frontmatter) + body, frontmatter };
+  return {
+    content: formatFrontmatter(frontmatter) + publishEmbeds(body, sourcePath, rootDir, publicFiles),
+    frontmatter,
+  };
 }
 
 

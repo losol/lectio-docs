@@ -32,7 +32,7 @@ export function resolvePlugins(plugins: readonly LectioPlugin[] | undefined): Re
     names.add(name);
     const label = `Plugin "${name}"`;
 
-    const fences = resolveFences(plugin.fences, label);
+    const { fences, placeholders } = resolveFences(plugin.fences, label);
     for (const fence of fences) {
       const owner = fenceOwners.get(fence);
       if (owner !== undefined) {
@@ -46,26 +46,45 @@ export function resolvePlugins(plugins: readonly LectioPlugin[] | undefined): Re
       throw new Error(`${label} claims fences (${fences.join(', ')}) but has no client module to render them`);
     }
 
-    return client === undefined ? { name, fences } : { name, fences, client };
+    return {
+      name,
+      fences,
+      ...(Object.keys(placeholders).length > 0 ? { placeholders } : {}),
+      ...(client === undefined ? {} : { client }),
+    };
   });
 }
 
-function resolveFences(fences: unknown, label: string): string[] {
-  if (fences === undefined) return [];
+function resolveFences(
+  fences: unknown,
+  label: string,
+): { fences: string[]; placeholders: { [language: string]: string } } {
+  if (fences === undefined) return { fences: [], placeholders: {} };
   if (!Array.isArray(fences)) {
     throw new Error(`${label}: "fences" must be an array of languages, got ${describe(fences)}`);
   }
 
   const resolved = new Set<string>();
+  const placeholders: { [language: string]: string } = {};
   for (const fence of fences) {
+    const spec: Record<string, unknown> = isPlainObject(fence) ? fence : { language: fence };
+    const { language, placeholder } = spec;
     // A fence's language is the first word of its info string, so whitespace
     // can never match.
-    if (typeof fence !== 'string' || !/^\S+$/.test(fence)) {
-      throw new Error(`${label}: fence languages must be single words, got ${describe(fence)}`);
+    if (typeof language !== 'string' || !/^\S+$/.test(language)) {
+      throw new Error(`${label}: fence languages must be single words, got ${describe(language)}`);
     }
-    resolved.add(fence.toLowerCase());
+    const key = language.toLowerCase();
+    resolved.add(key);
+
+    if (placeholder !== undefined) {
+      if (typeof placeholder !== 'string' || placeholder.trim() === '') {
+        throw new Error(`${label}: the "${key}" fence's placeholder must be text, got ${describe(placeholder)}`);
+      }
+      placeholders[key] = placeholder;
+    }
   }
-  return [...resolved];
+  return { fences: [...resolved], placeholders };
 }
 
 function resolveClient(client: unknown, label: string): ResolvedPlugin['client'] {

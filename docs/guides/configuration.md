@@ -36,6 +36,44 @@ A link to a file the site doesn't publish — a README outside your globs, a
 `ROADMAP.md` at the repo root — goes to the repository instead, if you gave the
 config a `sourceUrl`. Without one it is left exactly as written.
 
+## Images, sound and files
+
+Embed images by a path relative to the markdown file, the way they show on
+GitHub and in an editor:
+
+```markdown
+![The FM-1 screen after an install](images/fm1-ready.png)
+```
+
+The file is published with the page, at `/_media/` plus its path in the
+repository, and the page points there — so it keeps working when the page
+itself moves, as a `README.md` does when it becomes a package's page. The
+same goes for the `src` of `<img>`, `<audio>`, `<video>` and `<source>` in
+HTML, for a host that renders HTML; the `lectio` site leaves raw HTML out.
+
+Sound and video use the same syntax. A file ending in `.mp3`, `.wav`, `.ogg`
+and the like becomes an audio player, and `.mp4` or `.webm` a video player,
+labelled with the alt text:
+
+```markdown
+![Waves, recorded at Losvik](sounds/waves.wav)
+```
+
+Files nothing embeds — a download, a firmware image an installer fetches, a
+`robots.txt` — go in `assets`. They are copied byte for byte, at a URL that
+doesn't change from build to build:
+
+```ts
+assets: [
+  { glob: 'build/firmware/*', target: '/firmware' }, // /firmware/sloop-2.8.5.fwsc
+  { glob: 'static/**', target: '/' }, // static/robots.txt → /robots.txt
+],
+```
+
+Each file keeps its path below the glob's base, as a page does. Two files
+claiming one URL stop the build rather than one silently replacing the other,
+and `/_media/` is kept for embedded files.
+
 ## Navigation order
 
 The sidebar follows the order pages appear in the manifest, which is the order

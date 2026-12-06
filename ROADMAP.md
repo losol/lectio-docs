@@ -255,10 +255,17 @@ how bodies are loaded** (`fetch` in a SPA, `import.meta.glob` with a bundler,
   `lectio` CLI writing the plugin module and linking plugin packages in from the
   consumer's install, or taking a path for a plugin of the repo's own; the
   Mermaid package, used by this repo's own docs and the quickstart example.
+  Since then: files published unchanged next to the pages (the config's
+  `assets`, and the images and media pages embed, rewritten to `/_media/`),
+  and two things an installer block needs — a placeholder instead of its code
+  until it has drawn, and `context.hold()` to keep the reader on the page while
+  it works (the browser asks before the tab closes, the site before it
+  navigates). The first user in view is JEKT's FM-1 installer (Web MIDI), with
+  micro:bit (WebUSB) and LEGO hubs later; protocol code stays with each device's
+  project, and a shared installer kit waits for the second device.
   *Later, when a plugin needs it:* more kinds of contribution, each a new field
-  on the plugin, ignored by hosts that don't know it yet. Files served next to
-  the pages fit next — a firmware image for an install-over-USB button is a
-  fence plugin (Web Serial in the browser) plus an `assets` field. Then
+  on the plugin, ignored by hosts that don't know it yet — a plugin's own
+  `assets`, say, for a package that ships files of its own. Then
   build-time hooks with the config in Node, where functions are fine, and
   remark plugins for new markdown syntax. MDX is a different kind of extension
   altogether: it changes what a page *is*, compiling it to a component in the

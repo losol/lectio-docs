@@ -107,3 +107,20 @@
   height: auto;
   margin: 0 auto;
 }
+
+/* What a plugin's block reads as until it has drawn, when its code isn't
+   written for readers (an installer's settings, say). */
+.docs-fence-placeholder {
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px dashed var(--border-1);
+  border-radius: 8px;
+  color: var(--text-subtle);
+}
+
+/* Images and video the pages embed keep to the column. */
+.docs-main img,
+.docs-main video {
+  max-width: 100%;
+  height: auto;
+}

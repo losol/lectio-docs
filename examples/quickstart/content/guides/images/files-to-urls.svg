@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="120" viewBox="0 0 480 120" font-family="system-ui, sans-serif" font-size="14">
+  <title>content/guides/writing-docs.md becomes /guides/writing-docs</title>
+  <rect x="10" y="40" width="190" height="40" rx="6" fill="#e8f3f5" stroke="#1487a1"/>
+  <text x="105" y="65" text-anchor="middle" fill="#0b4f5f">content/guides/x.md</text>
+  <path d="M210 60 H270" stroke="#1487a1" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="280" y="40" width="190" height="40" rx="6" fill="#e8f3f5" stroke="#1487a1"/>
+  <text x="375" y="65" text-anchor="middle" fill="#0b4f5f">/guides/x</text>
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1487a1"/></marker></defs>
+</svg>

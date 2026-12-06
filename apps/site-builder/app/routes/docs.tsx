@@ -10,6 +10,7 @@ import { TableOfContents } from '@eventuras/ratio-ui/core/TableOfContents';
 import { getTextContent, slugify } from '@eventuras/ratio-ui/utils';
 
 import { DocCodeBlock, hasPluginFences } from '../components/doc-code-block';
+import { FenceHoldGuard } from '../components/fence-holds';
 import { getContentSource } from '../content.server';
 import { linkKey, resolveDocLinks, type DocLinks } from '../doc-links';
 import docsStylesheet from './docs.css?url';
@@ -86,6 +87,27 @@ function NavLink({ href, ...rest }: { href: string; children: React.ReactNode })
   return <Link to={href} {...rest} />;
 }
 
+const AUDIO = /\.(?:mp3|m4a|aac|ogg|oga|opus|wav|flac)$/i;
+const VIDEO = /\.(?:mp4|m4v|webm|ogv|mov)$/i;
+
+/**
+ * An image in the markdown, or a player when the file is sound or video:
+ * `![Havlyd](lyd/hav.wav)` gives an audio player. Image syntax rather than an
+ * `<audio>` tag, because the renderer leaves raw HTML out, and because the
+ * collector already publishes what an image points at — so the file travels
+ * with the page either way. The alt text labels the player.
+ */
+function DocImage({ src = '', alt, title }: { src?: string; alt?: string; title?: string }) {
+  const path = src.split(/[?#]/)[0] ?? '';
+  if (AUDIO.test(path)) {
+    return <audio controls preload="metadata" src={src} title={title} aria-label={alt} />;
+  }
+  if (VIDEO.test(path)) {
+    return <video controls preload="metadata" src={src} title={title} aria-label={alt} />;
+  }
+  return <img src={src} alt={alt} title={title} loading="lazy" decoding="async" />;
+}
+
 // `scheme:` or protocol-relative `//host` — anything that leaves this origin.
 const ABSOLUTE_HREF = /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i;
 
@@ -138,12 +160,12 @@ export default function DocsPage() {
 
   const headings = useMemo(() => extractHeadings(page.body), [page.body]);
 
-  // Two overrides: anchor ids on h2/h3, slugged with ratio-ui's own slugify —
+  // Three overrides: anchor ids on h2/h3, slugged with ratio-ui's own slugify —
   // the same function extractHeadings uses for the TOC, so scroll-spy and
-  // anchors can't drift — and anchors, which follow the loader's resolution of
-  // the links documents make to each other. Everything else (code blocks,
-  // inline code, blockquotes, dividers) renders theme-aware upstream since
-  // markdown 0.13.
+  // anchors can't drift; anchors, which follow the loader's resolution of the
+  // links documents make to each other; and images, which play sound and
+  // video. Everything else (code blocks, inline code, blockquotes, dividers)
+  // renders theme-aware upstream since markdown 0.13.
   const markdownComponents: MarkdownComponents = useMemo(
     () => ({
       h2: ({ children }) => (
@@ -161,8 +183,29 @@ export default function DocsPage() {
           {children}
         </DocAnchor>
       ),
+      img: ({ src, alt, title }) => <DocImage src={typeof src === 'string' ? src : undefined} alt={alt} title={title} />,
     }),
     [links],
+  );
+
+  // The rendered body, made once per page. The markdown renderer declares its
+  // element components afresh on every render, so rendering it again remounts
+  // every code block — which restarts a plugin's block, a diagram or an
+  // install in progress. The router re-renders this page for reasons of its
+  // own (a navigation starting, one being blocked), so the body only renders
+  // again when it has changed.
+  const content = useMemo(
+    () => (
+      <MarkdownContent
+        markdown={page.body}
+        allowExternalLinks
+        customComponents={markdownComponents}
+        // Only when a plugin claims a fence: without one, code blocks
+        // render through the markdown package's own default, untouched.
+        codeBlock={hasPluginFences ? DocCodeBlock : undefined}
+      />
+    ),
+    [page.body, markdownComponents],
   );
 
   return (
@@ -173,14 +216,8 @@ export default function DocsPage() {
 
       <div className="docs-content-wrap">
         <main className="docs-main">
-          <MarkdownContent
-            markdown={page.body}
-            allowExternalLinks
-            customComponents={markdownComponents}
-            // Only when a plugin claims a fence: without one, code blocks
-            // render through the markdown package's own default, untouched.
-            codeBlock={hasPluginFences ? DocCodeBlock : undefined}
-          />
+          {content}
+          {hasPluginFences && <FenceHoldGuard />}
 
           <footer
             style={{

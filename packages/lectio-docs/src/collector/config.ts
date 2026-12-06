@@ -47,6 +47,25 @@ export interface DocSource {
   order?: string[];
 }
 
+/**
+ * Files published with the site exactly as they are — firmware images, sound
+ * files, a `robots.txt` — at a URL you choose.
+ */
+export interface AssetSource {
+  /**
+   * Glob relative to the repo root, the same as a source's. Each file keeps
+   * its path below the glob's base: `losvik/build/firmware/**` publishes
+   * `losvik/build/firmware/v2/x.fwsc` as `<target>/v2/x.fwsc`.
+   */
+  glob: string;
+
+  /** URL path the files land under, e.g. "/firmware", or "/" for the site root. */
+  target: string;
+
+  /** Globs to leave out, relative to the repo root. */
+  ignore?: string[];
+}
+
 export interface DocsConfig {
   /** Output directory for collected docs (relative to config file) */
   output: string;
@@ -108,6 +127,20 @@ export interface DocsConfig {
    * document shares one URL and stays one page in the navigation.
    */
   defaultLocale?: string;
+
+  /**
+   * Files to publish unchanged next to the pages: copied byte for byte, at a
+   * URL that doesn't change from build to build — no hashing, no rewriting.
+   *
+   * ```ts
+   * assets: [{ glob: 'losvik/build/firmware/*', target: '/firmware' }],
+   * ```
+   *
+   * Images and media a page embeds by a relative path need no entry here:
+   * they are published with the page. This is for files nothing embeds — a
+   * download, a firmware image an installer fetches, a `robots.txt`.
+   */
+  assets?: AssetSource[];
 
   /**
    * Plugins that render what markdown alone can't, such as Mermaid diagrams:
