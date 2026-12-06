@@ -11,6 +11,11 @@
 /** Undoes what a renderer did, e.g. removes listeners or observers. */
 export type Cleanup = () => void;
 
+/**
+ * What a renderer is told about the block besides its source. An object so it
+ * can grow without breaking renderers, e.g. with the info string after the
+ * language once the markdown renderer passes it on.
+ */
 export interface FenceContext {
   /** The fence's language, lowercased: `'mermaid'`. */
   language: string;

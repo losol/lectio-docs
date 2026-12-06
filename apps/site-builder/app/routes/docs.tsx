@@ -9,6 +9,7 @@ import { NavTree } from '@eventuras/ratio-ui/core/NavTree';
 import { TableOfContents } from '@eventuras/ratio-ui/core/TableOfContents';
 import { getTextContent, slugify } from '@eventuras/ratio-ui/utils';
 
+import { DocCodeBlock, hasPluginFences } from '../components/doc-code-block';
 import { getContentSource } from '../content.server';
 import { linkKey, resolveDocLinks, type DocLinks } from '../doc-links';
 import docsStylesheet from './docs.css?url';
@@ -176,6 +177,9 @@ export default function DocsPage() {
             markdown={page.body}
             allowExternalLinks
             customComponents={markdownComponents}
+            // Only when a plugin claims a fence: without one, code blocks
+            // render through the markdown package's own default, untouched.
+            codeBlock={hasPluginFences ? DocCodeBlock : undefined}
           />
 
           <footer

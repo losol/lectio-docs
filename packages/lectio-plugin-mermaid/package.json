@@ -1,0 +1,52 @@
+{
+  "name": "@eventuras/lectio-plugin-mermaid",
+  "version": "0.0.0",
+  "description": "Mermaid diagrams for Lectio Docs: mermaid code blocks render as diagrams, and Mermaid loads only on pages that have one.",
+  "keywords": [
+    "documentation",
+    "docs",
+    "mermaid",
+    "diagrams",
+    "lectio"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/losol/lectio-docs.git",
+    "directory": "packages/lectio-plugin-mermaid"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./client": {
+      "types": "./dist/client.d.ts",
+      "import": "./dist/client.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "vite build"
+  },
+  "dependencies": {
+    "mermaid": "^12.2.0"
+  },
+  "devDependencies": {
+    "@eventuras/lectio-docs": "workspace:*",
+    "@typescript/typescript6": "^6.0.2",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.5",
+    "vite-plugin-dts": "^5.1.2"
+  }
+}

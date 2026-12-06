@@ -63,6 +63,10 @@ packages/lectio-docs            @eventuras/lectio-docs — vanilla TS/Node, no R
   ./plugins      definePlugin / resolvePlugins / generatePluginModule (config half)
   ./plugins/runtime  createPluginRuntime / mountFence — vanilla browser half
 
+packages/lectio-plugin-mermaid  @eventuras/lectio-plugin-mermaid — first plugin
+  .              mermaid(options) — plain data for the docs config (Node)
+  ./client       the mermaid fence renderer; imports Mermaid on first use
+
 packages/lectio-docs-react      @eventuras/lectio-docs-react — React bindings
   .              useDocsSearch (headless hook) + <Search> (ratio-ui, optional peer)
                  type-only coupling to the core (SearchProvider / SearchResult)
@@ -245,11 +249,21 @@ how bodies are loaded** (`fetch` in a SPA, `import.meta.glob` with a bundler,
   `mountFence`. Light DOM, not web components: page CSS reaches the output, and
   there is no shadow DOM to theme through. A spike rendered Mermaid this way in
   Chromium with the main chunk at ~4 kB and Mermaid loaded only on demand.
-  *Done:* the core contract (`./plugins`, `./plugins/runtime`). *Next:* the
-  React adapter in `apps/site-builder`, wiring in the `lectio` CLI (generate the
-  module, symlink consumer-installed plugins into `.lectio/site`), and the
-  Mermaid package itself. *Later, when a plugin needs it:* build-time hooks in
-  `collect()`, and remark plugins for new markdown syntax.
+  *Done:* the core contract (`./plugins`, `./plugins/runtime`); the React
+  adapter in `apps/site-builder` (a `codeBlock` that hands claimed fences to
+  `mountFence` and keeps the code block until the plugin has drawn); the
+  `lectio` CLI writing the plugin module and linking plugin packages in from the
+  consumer's install, or taking a path for a plugin of the repo's own; the
+  Mermaid package, used by this repo's own docs and the quickstart example.
+  *Later, when a plugin needs it:* more kinds of contribution, each a new field
+  on the plugin, ignored by hosts that don't know it yet. Files served next to
+  the pages fit next — a firmware image for an install-over-USB button is a
+  fence plugin (Web Serial in the browser) plus an `assets` field. Then
+  build-time hooks with the config in Node, where functions are fine, and
+  remark plugins for new markdown syntax. MDX is a different kind of extension
+  altogether: it changes what a page *is*, compiling it to a component in the
+  host's bundler, so it belongs to the host's build rather than to a fence and
+  would come as its own kind, not as a renderer.
 - **Optional standalone renderer.** For the pure standalone-site case, Lectio can
   recommend/adapt to an existing renderer (Fumadocs is the best fit — Next.js,
   headless core, native Orama search) rather than building a bespoke theme.

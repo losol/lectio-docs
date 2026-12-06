@@ -10,6 +10,16 @@ Router.
 
 ## How the pieces fit
 
+```mermaid
+flowchart LR
+  docs["docs/**/*.md"] --> collect["collect()"]
+  collect --> out[".lectio/<br>manifest + markdown"]
+  out --> source["createContentSource()"]
+  out --> index["buildSearchIndex()"]
+  source --> host["The host<br>routing, rendering, theme"]
+  index --> host
+```
+
 - **`collect()`** — build-time, Node. Walks source globs, enriches frontmatter,
   writes the collected markdown plus a manifest.
 - **`createContentSource()`** — pure TS. Turns the manifest into `getTree`,

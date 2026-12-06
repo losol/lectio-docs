@@ -13,6 +13,15 @@ export type JsonValue = string | number | boolean | null | JsonValue[] | { [key:
  * Nothing here is tied to a framework. The browser half renders into a plain
  * element (see `@eventuras/lectio-docs/plugins/runtime`), and each host adapts
  * that to its own components.
+ *
+ * Built to grow by adding fields, each a kind of contribution, and fields
+ * that aren't known yet are ignored rather than rejected. Fenced blocks are
+ * the first kind; files a plugin needs served next to the pages (a firmware
+ * image for an install button, say) or hooks that run in Node with the
+ * config (where functions are fine, since they never leave Node) can follow
+ * without breaking what exists. A plugin that changes what a page *is*, such
+ * as MDX compiling pages to components, is a different kind again: it belongs
+ * to the host's build, not to a fenced block.
  */
 export interface LectioPlugin {
   /** Unique among the configured plugins, e.g. `'mermaid'`. */
