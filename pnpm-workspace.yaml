@@ -3,5 +3,7 @@ packages:
   - 'apps/*'
   - 'examples/*'
 minimumReleaseAgeExclude:
-  - '@eventuras/markdown@0.12.0 || 0.13.0'
+  - '@eventuras/markdown@0.12.0 || 0.13.0 || 0.16.2'
   - '@eventuras/ratio-ui@2.14.0 || 2.15.0 || 2.17.3'
+  - '@eventuras/markdown-core@0.1.1'
+  - '@eventuras/markdown-react@0.2.2'
