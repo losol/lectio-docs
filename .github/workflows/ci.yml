@@ -42,10 +42,12 @@ jobs:
       # exercises the bin (collect -> materialize -> prerender -> static output),
       # so a change that breaks materialization turns CI red here. The nested
       # page and content grep guard against an empty build passing on the SPA
-      # fallback index.html alone. The last two cover plugins: the diagram's
+      # fallback index.html alone. The next two cover plugins: the diagram's
       # source is prerendered as the code-block fallback, and the Mermaid
       # renderer (linked in from this example's own install) made it into a
-      # chunk of its own.
+      # chunk of its own. The last three cover published files: an asset and
+      # an embedded image arrive byte for byte, and the page points at the
+      # image where it was published.
       - name: Build examples/quickstart with the lectio CLI
         working-directory: examples/quickstart
         run: |
@@ -56,3 +58,6 @@ jobs:
           grep -q "Quickstart" dist/index.html
           grep -q "flowchart LR" dist/guides/writing-docs/index.html
           grep -lq "lectio-mermaid-" dist/assets/*.js
+          cmp static/robots.txt dist/robots.txt
+          cmp content/guides/images/files-to-urls.svg dist/_media/content/guides/images/files-to-urls.svg
+          grep -q '/_media/content/guides/images/files-to-urls.svg' dist/guides/writing-docs/index.html

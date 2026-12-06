@@ -170,10 +170,11 @@ export const site = {
 // code only loads on pages that have one of its fences.
 writeFileSync(join(siteDir, 'app', 'plugins.generated.ts'), generatePluginModule(plugins));
 
-mkdirSync(join(siteDir, 'public'), { recursive: true });
+// Next to the files collect() published unchanged, in the dir the site's Vite
+// config serves at the root.
 await buildSearchIndex({
   contentDir,
-  outputPath: join(siteDir, 'public', 'search-index.json'),
+  outputPath: join(contentDir, 'public', 'search-index.json'),
   log: (message) => console.log(message),
 });
 
@@ -265,11 +266,15 @@ function preparePlugins(declared) {
     process.exit(1);
   }
 
+  // What goes on to generatePluginModule is the config's own plugins, which
+  // it validates again: the resolved ones are for reading here, and only a
+  // path to a client module is rewritten.
   const pluginPackages = new Map();
   const generatedDir = join(siteDir, 'app');
-  const plugins = resolved.map((plugin) => {
+  const plugins = resolved.map((plugin, index) => {
+    const declaredPlugin = declared[index];
     const specifier = plugin.client?.module;
-    if (!specifier) return plugin;
+    if (!specifier) return declaredPlugin;
 
     if (/^\.\.?\//.test(specifier) || isAbsolute(specifier)) {
       const file = resolve(cwd, specifier);
@@ -278,12 +283,12 @@ function preparePlugins(declared) {
         process.exit(1);
       }
       const fromGenerated = relative(generatedDir, file).split(sep).join('/');
-      return { ...plugin, client: { ...plugin.client, module: fromGenerated } };
+      return { ...declaredPlugin, client: { ...declaredPlugin.client, module: fromGenerated } };
     }
 
     const name = specifier.split('/').slice(0, specifier.startsWith('@') ? 2 : 1).join('/');
     if (!pluginPackages.has(name)) pluginPackages.set(name, findInstalled(name, `${where}: Plugin "${plugin.name}"`));
-    return plugin;
+    return declaredPlugin;
   });
 
   return { plugins, pluginPackages };

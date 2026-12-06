@@ -30,9 +30,10 @@ export interface LectioPlugin {
   /**
    * Fenced code block languages this plugin renders: `['mermaid']` claims
    * every block fenced as mermaid. Matched case-insensitively. Two plugins
-   * may not claim the same language.
+   * may not claim the same language. A {@link FenceSpec} instead of a plain
+   * language says more about one of them.
    */
-  fences?: string[];
+  fences?: Array<string | FenceSpec>;
 
   /** The browser half. Required when the plugin claims any fences. */
   client?: {
@@ -52,11 +53,27 @@ export interface LectioPlugin {
   };
 }
 
+/** A fence a plugin claims, with more said about it than its language. */
+export interface FenceSpec {
+  /** The fence language, e.g. `'fm1-installer'`. */
+  language: string;
+
+  /**
+   * Plain text shown instead of the block's code until the plugin has drawn
+   * it: in the prerendered page, without JavaScript, and when drawing fails.
+   * For blocks whose source isn't written for readers, such as an installer's
+   * settings. Without one, the block shows as code until then.
+   */
+  placeholder?: string;
+}
+
 /** A plugin after {@link resolvePlugins}: validated, normalized, serializable. */
 export interface ResolvedPlugin {
   name: string;
   /** Lowercased, without duplicates. */
   fences: string[];
+  /** Placeholder text by fence language, for the fences that have one. Omitted when none do. */
+  placeholders?: { [language: string]: string };
   client?: {
     module: string;
     options: { [key: string]: JsonValue };

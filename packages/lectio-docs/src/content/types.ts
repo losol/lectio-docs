@@ -55,6 +55,25 @@ export interface Manifest {
    * and only the collector knows which repo the files came from.
    */
   sourceUrl?: string;
+  /**
+   * Files published next to the pages, byte for byte: the config's `assets`,
+   * and the images and media the documents embed. Omitted when there are none.
+   */
+  publicFiles?: PublicFile[];
+}
+
+/** A file served unchanged at a fixed URL. */
+export interface PublicFile {
+  /** Where it is served, e.g. "/firmware/sloop-2.8.5.fwsc". Percent-encoded. */
+  url: string;
+  /**
+   * Output-relative path to the copy, e.g. "public/firmware/sloop-2.8.5.fwsc".
+   * Everything under `public/` is laid out by URL path (decoded, as a static
+   * host looks files up), so a host can serve that directory as it is.
+   */
+  file: string;
+  /** Repo-relative path to the original. */
+  source: string;
 }
 
 /** A page with its body loaded. */

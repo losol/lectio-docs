@@ -21,6 +21,11 @@ export default {
     githubUrl: 'https://github.com/your-org/your-repo',
   },
 
+  // Files published exactly as they are, at a fixed URL: static/robots.txt
+  // becomes /robots.txt. (Images a page embeds need no entry; they travel
+  // with the page.)
+  assets: [{ glob: 'static/**', target: '/' }],
+
   // Optional extras, each its own package. This one draws ```mermaid blocks
   // as diagrams; drop it (and its import) if you don't need them.
   plugins: [mermaid()],

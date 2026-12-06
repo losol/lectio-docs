@@ -21,4 +21,5 @@ export type {
   CreateContentSourceOptions,
   LoadBody,
   ResolvedLink,
+  PublicFile,
 } from './types.js';

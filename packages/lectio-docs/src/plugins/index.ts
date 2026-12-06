@@ -1,6 +1,6 @@
 import type { LectioPlugin } from './types.js';
 
-export type { JsonValue, LectioPlugin, ResolvedPlugin } from './types.js';
+export type { FenceSpec, JsonValue, LectioPlugin, ResolvedPlugin } from './types.js';
 export { resolvePlugins } from './resolve.js';
 export { generatePluginModule } from './codegen.js';
 export type { GeneratePluginModuleOptions } from './codegen.js';

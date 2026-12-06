@@ -19,6 +19,18 @@ export type Cleanup = () => void;
 export interface FenceContext {
   /** The fence's language, lowercased: `'mermaid'`. */
   language: string;
+
+  /**
+   * Keep the reader on the page while something must not be interrupted —
+   * a firmware install, say — and get back the function that lets go. Until
+   * then the browser asks before the tab closes or reloads, and a host that
+   * routes in the page asks before navigating. Call it with what is going on,
+   * which the host may show: `'Installing firmware'`.
+   *
+   * Every hold is let go when the block is disposed of, so a renderer's
+   * cleanup need not.
+   */
+  hold(reason: string): () => void;
 }
 
 /**
@@ -50,6 +62,8 @@ export type PluginClientFactory<Options = Record<string, unknown>> = (
 export interface PluginRuntimeEntry {
   name: string;
   fences?: readonly string[];
+  /** Placeholder text by fence language, for fences that show one instead of their code. */
+  placeholders?: Readonly<Record<string, string>>;
   options?: unknown;
   /**
    * Imports the client module: `() => import('…/client')`. Typed with `any`
@@ -69,6 +83,13 @@ export interface PluginRuntime {
   hasFence(language: string): boolean;
 
   /**
+   * The text a block of this language shows until its plugin has drawn it,
+   * instead of its code — or `undefined` to show the code. Synchronous, for
+   * the same reason as `hasFence`.
+   */
+  placeholderFor(language: string): string | undefined;
+
+  /**
    * The renderer for a fence language, loading its plugin's client module on
    * first use. Resolves to `undefined` when no plugin claims the language.
    */
@@ -77,7 +98,11 @@ export interface PluginRuntime {
 
 export function createPluginRuntime(entries: readonly PluginRuntimeEntry[]): PluginRuntime {
   const owners = new Map<string, PluginRuntimeEntry>();
+  const placeholders = new Map<string, string>();
   for (const entry of entries) {
+    for (const [language, text] of Object.entries(entry.placeholders ?? {})) {
+      placeholders.set(language.toLowerCase(), text);
+    }
     for (const fence of entry.fences ?? []) {
       const language = fence.toLowerCase();
       const owner = owners.get(language);
@@ -109,6 +134,8 @@ export function createPluginRuntime(entries: readonly PluginRuntimeEntry[]): Plu
 
     hasFence: (language) => owners.has(language.toLowerCase()),
 
+    placeholderFor: (language) => placeholders.get(language.toLowerCase()),
+
     async loadFence(language) {
       const key = language.toLowerCase();
       const entry = owners.get(key);
@@ -135,6 +162,28 @@ export interface MountFenceOptions {
    * Defaults to `console.error`.
    */
   onError?: (error: unknown) => void;
+  /**
+   * How the host keeps the reader on the page for {@link FenceContext.hold}.
+   * Defaults to {@link holdPage}, which covers closing and reloading the tab.
+   * A host that routes in the page wraps it to block its own navigation too.
+   */
+  hold?: (reason: string) => () => void;
+}
+
+/**
+ * Ask before the tab closes or reloads, until the returned function is
+ * called. The browser shows its own wording; `reason` is for hosts that wrap
+ * this with a prompt of their own.
+ */
+export function holdPage(reason: string): () => void {
+  void reason;
+  const ask = (event: BeforeUnloadEvent) => {
+    event.preventDefault();
+    // Older browsers ask only when this is set.
+    event.returnValue = true;
+  };
+  window.addEventListener('beforeunload', ask);
+  return () => window.removeEventListener('beforeunload', ask);
 }
 
 /**
@@ -152,16 +201,34 @@ export interface MountFenceOptions {
  * ends, and that must not land in the element a newer mount draws into.
  */
 export function mountFence(runtime: PluginRuntime, target: HTMLElement, options: MountFenceOptions): () => void {
-  const { language, source, onRendered, onError = (error: unknown) => console.error(error) } = options;
+  const {
+    language,
+    source,
+    onRendered,
+    onError = (error: unknown) => console.error(error),
+    hold: hostHold = holdPage,
+  } = options;
   let disposed = false;
   let cleanup: Cleanup | undefined;
+
+  // Holds still in place, so disposing of the block lets go of them all.
+  const holds = new Set<() => void>();
+  const hold = (reason: string): (() => void) => {
+    if (disposed) return () => {};
+    const letGo = hostHold(reason);
+    const release = () => {
+      if (holds.delete(release)) letGo();
+    };
+    holds.add(release);
+    return release;
+  };
 
   void (async () => {
     try {
       const render = await runtime.loadFence(language);
       if (disposed || !render) return;
 
-      const result = await render(target, source, { language: language.toLowerCase() });
+      const result = await render(target, source, { language: language.toLowerCase(), hold });
       if (disposed) {
         if (typeof result === 'function') result();
         return;
@@ -177,5 +244,6 @@ export function mountFence(runtime: PluginRuntime, target: HTMLElement, options:
     disposed = true;
     cleanup?.();
     cleanup = undefined;
+    for (const release of [...holds]) release();
   };
 }

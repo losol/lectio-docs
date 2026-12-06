@@ -89,6 +89,25 @@ const source = createContentSource({ manifest: { version: 1, pages }, loadBody, 
 `sortPages(pages, { order })` puts them in reading order — the same sort
 `collect()` runs, since the navigation follows manifest order.
 
+## Images and files
+
+`collect()` publishes the files pages embed, so a relative path keeps working
+when the page moves: inline images (`![alt](images/x.png)`) and the `src` of
+`<img>`, `<audio>`, `<video>` and `<source>`. Each is copied to
+`<output>/public/_media/<repo path>` and the reference rewritten to
+`/_media/<repo path>`. Code is left alone, fenced or inline.
+
+Files nothing embeds go in the config's `assets`, copied byte for byte at a
+URL you choose:
+
+```ts
+assets: [{ glob: 'build/firmware/*', target: '/firmware' }],
+```
+
+Everything published lands under `<output>/public`, laid out by URL path, and
+is listed in the manifest's `publicFiles` (`url`, `file`, `source`). Serve
+that directory at the site root.
+
 ## Navigation order
 
 The tree follows the manifest, and the manifest follows your `sources` — source
@@ -311,6 +330,19 @@ Options travel from the config into generated code, so they must be JSON.
 `resolvePlugins` rejects functions, dates and circular references, as well as
 duplicate names, two plugins claiming one fence, and fences with no client to
 render them.
+
+A fence can be declared as `{ language, placeholder }` instead of a plain
+language. `plugins.placeholderFor(language)` returns that text, synchronously,
+for a host to show instead of the block's code until it has been drawn — for
+blocks whose code is settings, such as an installer's.
+
+A renderer's third argument is a context. Besides the language it has
+`hold(reason)`, for work that must not be interrupted (a firmware install):
+until the returned function is called, the reader is asked before leaving.
+`mountFence` takes the host's way of doing that as `hold`, defaulting to
+`holdPage`, which covers closing and reloading the tab; a host that routes in
+the page wraps it to block its own navigation too. Disposing of a block lets go
+of its holds.
 
 ## Entry points
 

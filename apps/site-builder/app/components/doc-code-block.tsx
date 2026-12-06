@@ -5,6 +5,7 @@ import type { MarkdownCodeBlockProps } from '@eventuras/markdown';
 import { CodeBlock } from '@eventuras/ratio-ui/core/CodeBlock';
 
 import { plugins } from '../plugins.generated';
+import { holdFence } from './fence-holds';
 
 /** Whether any configured plugin renders fenced blocks at all. */
 export const hasPluginFences = plugins.fences.length > 0;
@@ -22,7 +23,8 @@ export function DocCodeBlock(props: MarkdownCodeBlockProps) {
  * The React side of the plugin contract. The plugin draws into an element
  * React renders empty and never touches again, so the two can't fight over
  * the DOM. Until the plugin has drawn — on the server, without JavaScript, or
- * when it fails — the block shows as ordinary code.
+ * when it fails — the block shows as ordinary code, or as the placeholder its
+ * plugin gave the fence when its code isn't written for readers.
  *
  * Each mount draws into an element of its own, appended here and removed on
  * dispose. A render that finishes after its block has changed (new source,
@@ -33,6 +35,7 @@ export function DocCodeBlock(props: MarkdownCodeBlockProps) {
  */
 function PluginFence(props: MarkdownCodeBlockProps) {
   const { language, code } = props;
+  const placeholder = plugins.placeholderFor(language);
   const target = useRef<HTMLDivElement>(null);
   const [rendered, setRendered] = useState(false);
 
@@ -45,6 +48,7 @@ function PluginFence(props: MarkdownCodeBlockProps) {
       language,
       source: code,
       onRendered: () => setRendered(true),
+      hold: holdFence,
     });
     return () => {
       dispose();
@@ -55,7 +59,12 @@ function PluginFence(props: MarkdownCodeBlockProps) {
   return (
     <div className="docs-fence" data-language={language}>
       <div ref={target} className="docs-fence-output" />
-      {!rendered && <CodeBlock {...props} />}
+      {!rendered &&
+        (placeholder === undefined ? (
+          <CodeBlock {...props} />
+        ) : (
+          <p className="docs-fence-placeholder">{placeholder}</p>
+        ))}
     </div>
   );
 }

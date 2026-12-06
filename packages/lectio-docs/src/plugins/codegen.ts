@@ -46,6 +46,9 @@ export function generatePluginModule(
   // literal: a module name can't break out of its string.
   const entries = resolvePlugins(plugins).map((plugin) => {
     const lines = [`    name: ${JSON.stringify(plugin.name)},`, `    fences: ${JSON.stringify(plugin.fences)},`];
+    if (plugin.placeholders) {
+      lines.push(`    placeholders: ${JSON.stringify(plugin.placeholders)},`);
+    }
     if (plugin.client) {
       lines.push(`    options: ${JSON.stringify(plugin.client.options)},`);
       lines.push(`    load: () => import(${JSON.stringify(plugin.client.module)}),`);
