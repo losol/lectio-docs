@@ -16,6 +16,8 @@ monorepo docs into one content tree, plus search.
 | --- | --- |
 | [`@eventuras/lectio-docs`](packages/lectio-docs) | The toolkit: collector, content source, search index. Vanilla TS/Node — no React. |
 | [`@eventuras/lectio-docs-react`](packages/lectio-docs-react) | React bindings: a headless search hook, plus an optional styled component. |
+| [`@eventuras/lectio-plugin-mermaid`](packages/lectio-plugin-mermaid) | Plugin: `mermaid` code blocks drawn as diagrams. |
+| [`@eventuras/lectio-plugin-installer`](packages/lectio-plugin-installer) | Plugin: firmware installers, for any device whose protocol you bring. |
 
 ## How the pieces fit
 
