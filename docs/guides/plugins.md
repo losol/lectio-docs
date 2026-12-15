@@ -57,6 +57,36 @@ Options are copied into the built site, so they have to be plain data: strings,
 numbers, booleans, arrays and objects. The config is checked before anything is
 built, and a function among the options fails right away, naming where it is.
 
+## Installing firmware
+
+[`@eventuras/lectio-plugin-installer`](../../packages/lectio-plugin-installer/README.md)
+turns a code block into an installer. The reader connects the device, and the
+firmware is downloaded, checked against its SHA-256 and sent. The plugin handles
+what every installer needs: the browser check, the checksum, the steps and
+their texts in English or Norwegian, and keeping the reader on the page while it
+installs. How to reach the device and send it a file is the device's own code,
+and stays in the device's project:
+
+```ts
+// docs.config.ts
+import installer from '@eventuras/lectio-plugin-installer';
+
+export default {
+  // …
+  assets: [{ glob: 'build/firmware/*', target: '/firmware' }],
+  plugins: [installer({ fence: 'fm1-installer', module: './site/fm1-installer.js' })],
+};
+```
+
+````markdown
+```fm1-installer
+firmware: /firmware/sloop.fwsc
+sha256: 6d9cb8a269df1bf80368ea715aa2f557944b20c7163a3dbb281df2549ce41f3b
+```
+````
+
+The package's README shows the device module, with Web MIDI as the example.
+
 ## How it works
 
 A plugin has two halves, because the config is read in Node and the pages are

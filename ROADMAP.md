@@ -261,8 +261,10 @@ how bodies are loaded** (`fetch` in a SPA, `import.meta.glob` with a bundler,
   until it has drawn, and `context.hold()` to keep the reader on the page while
   it works (the browser asks before the tab closes, the site before it
   navigates). The first user in view is JEKT's FM-1 installer (Web MIDI), with
-  micro:bit (WebUSB) and LEGO hubs later; protocol code stays with each device's
-  project, and a shared installer kit waits for the second device.
+  micro:bit (WebUSB) and LEGO hubs later. `@eventuras/lectio-plugin-installer`
+  holds what installers share (browser check, download and SHA-256 check, the
+  steps and their texts, holding the page); protocol code stays with each
+  device's project, as a small device module.
   *Later, when a plugin needs it:* more kinds of contribution, each a new field
   on the plugin, ignored by hosts that don't know it yet — a plugin's own
   `assets`, say, for a package that ships files of its own. Then
