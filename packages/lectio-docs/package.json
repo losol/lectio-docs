@@ -59,10 +59,10 @@
     "fast-glob": "^3.3.3"
   },
   "devDependencies": {
-    "@types/node": "^24.19.4",
+    "@types/node": "^24.19.5",
     "@typescript/typescript6": "^6.0.2",
-    "typescript": "^7.0.2",
-    "vite": "^8.4.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
     "vite-plugin-dts": "^5.1.2"
   }
 }
